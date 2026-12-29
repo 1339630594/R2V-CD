@@ -1,0 +1,83 @@
+paths:
+  project_root: "/home/wpf/WPF_CODE/Object_change_net"
+  data_root: "/home/wpf/WPF_CODE/LEVIR_CD/LEVIR_CD_Object"
+  dino_repo: "/home/wpf/WPF_CODE/EPRD/dinov3-main"
+  dino_weights: "/home/wpf/WPF_CODE/EPRD/weights/dinov3_vitl16_pretrain_sat493m-eadcf0ff.pth"
+  save_dir: "checkpoints_v3c_l"
+  log_dir: "logs_v3c_l"
+  vis_dir: "vis_v3c_l"
+
+dino:
+  model: "dinov3_vitl16"
+  dim: 1024
+  freeze: true
+
+model:
+  img_size: 512
+  num_classes: 2
+  hidden_dim: 256
+  num_queries: 144
+
+query:
+  num_global_queries: 96
+  num_small_queries: 48
+  small_box_bias: -3.0
+
+train:
+  batch_size: 1
+  accum_steps: 4
+  num_workers: 4
+  epochs: 50
+  lr: 0.00005
+  weight_decay: 0.001
+  grad_clip: 0.1
+  seed: 42
+
+amp:
+  enabled: true
+  dtype: "bf16"
+
+matcher:
+  cost_class: 2.0
+  cost_bbox: 5.0
+  cost_giou: 2.0
+  cost_mask: 2.0
+  cost_dice: 2.0
+
+loss:
+  w_cls: 2.0
+  w_bbox: 5.0
+  w_giou: 2.0
+  w_mask: 2.0
+  w_dice: 2.0
+  eos_coef: 0.1
+  diversity:
+    weight: 0.5
+    iou_thr: 0.30
+  coarse:
+    global_weight: 0.5
+    small_weight: 0.5
+    small_area: 1024
+    gaussian_sigma: 1.5
+
+scheduler:
+  factor: 0.5
+  patience: 2
+  min_lr: 0.000001
+
+early_stop:
+  patience: 6
+  min_epoch: 10
+  delta: 0.0001
+
+eval:
+  score_thr: 0.30
+  ap_score_thr: 0.01
+  iou_thr: 0.50
+  final_score_thr: 0.70
+  final_nms_thr: 0.20
+
+runtime:
+  print_freq: 20
+  save_freq: 5
+  smoke_test: false
